@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indian Cinema Quiz 🎬</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #fff;
+      padding: 25px 35px;
+      border-radius: 15px;
+      width: 500px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #2d3436;
+    }
+    button {
+      display: block;
+      margin: 12px auto;
+      padding: 12px;
+      width: 80%;
+      border: none;
+      border-radius: 10px;
+      background: #6c5ce7;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #341f97;
+    }
+    .question {
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    .options button, .options label {
+      display: block;
+      margin: 8px auto;
+      padding: 8px;
+      background: #ff7675;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+    }
+    .options input {
+      margin-right: 8px;
+    }
+    .options button:hover {
+      background: #d63031;
+    }
+    .progress {
+      height: 12px;
+      background: #dfe6e9;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 15px;
+    }
+    .progress-bar {
+      height: 12px;
+      width: 0%;
+      background: #00b894;
+      transition: width 0.5s;
+    }
+    .result {
+      font-size: 20px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+    .final-bar {
+      margin-top: 20px;
+      height: 20px;
+      width: 100%;
+      background: #dfe6e9;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .final-fill {
+      height: 20px;
+      width: 0%;
+      background: #e17055;
+      transition: width 1s;
+    }
+  </style>
+</head>
+<body>
+  <!-- Home Page -->
+  <div class="container" id="start-page">
+    <h1>🎬 Welcome to Indian Cinema Quiz 🎥</h1>
+    <p>Select a quiz category to start:</p>
+    <button onclick="startQuiz('hero')">Cinema & Hero Quiz</button>
+    <button onclick="startQuiz('heroine')">Cinema & Heroine Quiz</button>
+  </div>
+
+  <!-- Quiz Page -->
+  <div class="container" id="quiz-page" style="display:none;">
+    <h1 id="quiz-title">Quiz</h1>
+    <div class="question" id="question">Loading...</div>
+    <div class="options" id="options"></div>
+    <div id="submit-div" style="display:none;">
+      <button onclick="submitMulti()">✅ Submit Answer</button>
+    </div>
+    <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="result" id="result"></div>
+    <div class="final-bar" id="final-bar" style="display:none;">
+      <div class="final-fill" id="final-fill"></div>
+    </div>
+    <button id="home-btn" style="display:none;" onclick="goHome()">🏠 Go Back to Home</button>
+  </div>
+
+  <script>
+    // ==== HERO Questions (20+) ====
+    const heroBank = [
+      { q: "Hero of 'Dilwale Dulhania Le Jayenge'?", o: ["Aamir Khan","Salman Khan","Shah Rukh Khan","Akshay Kumar"], a: ["Shah Rukh Khan"] },
+      { q: "Heroes in 'Kabhi Khushi Kabhie Gham'?", o: ["Shah Rukh Khan","Hrithik Roshan","Amitabh Bachchan","Salman Khan"], a: ["Shah Rukh Khan","Hrithik Roshan","Amitabh Bachchan"], multi: true },
+      { q: "Hero in '3 Idiots'?", o: ["Saif Ali Khan","Aamir Khan","Hrithik Roshan","Ajay Devgn"], a: ["Aamir Khan"] },
+      { q: "Heroes in 'RRR'?", o: ["Ram Charan","Jr. NTR","Prabhas","Allu Arjun"], a: ["Ram Charan","Jr. NTR"], multi: true },
+      { q: "Hero of 'Kabir Singh'?", o: ["Varun Dhawan","Ranveer Singh","Shahid Kapoor","Tiger Shroff"], a: ["Shahid Kapoor"] },
+      { q: "Hero in 'Pushpa: The Rise'?", o: ["Allu Arjun","Prabhas","Ram Charan","NTR Jr"], a: ["Allu Arjun"] },
+      { q: "Hero of 'Baahubali'?", o: ["Prabhas","Allu Arjun","Rana Daggubati","Vijay Deverakonda"], a: ["Prabhas"] },
+      { q: "Hero in 'PK'?", o: ["Ranbir Kapoor","Aamir Khan","Shah Rukh Khan","Ajay Devgn"], a: ["Aamir Khan"] },
+      { q: "Hero of 'Singham'?", o: ["Akshay Kumar","Ajay Devgn","Salman Khan","Hrithik Roshan"], a: ["Ajay Devgn"] },
+      { q: "Hero in 'KGF'?", o: ["Darshan","Yash","Puneeth Rajkumar","Sudeep"], a: ["Yash"] },
+      { q: "Heroes in 'Sholay'?", o: ["Amitabh Bachchan","Dharmendra","Rajesh Khanna","Vinod Khanna"], a: ["Amitabh Bachchan","Dharmendra"], multi: true },
+      { q: "Hero of 'Dangal'?", o: ["Varun Dhawan","Aamir Khan","John Abraham","Ranveer Singh"], a: ["Aamir Khan"] },
+      { q: "Hero in 'Chennai Express'?", o: ["Akshay Kumar","Shah Rukh Khan","Ranbir Kapoor","Ajay Devgn"], a: ["Shah Rukh Khan"] },
+      { q: "Hero of 'Barfi'?", o: ["Ranbir Kapoor","Shahid Kapoor","Varun Dhawan","Saif Ali Khan"], a: ["Ranbir Kapoor"] },
+      { q: "Hero of 'Lagaan'?", o: ["Salman Khan","Aamir Khan","Shah Rukh Khan","Akshay Kumar"], a: ["Aamir Khan"] },
+      { q: "Heroes in 'Golmaal' series?", o: ["Ajay Devgn","Arshad Warsi","Shreyas Talpade","Tusshar Kapoor"], a: ["Ajay Devgn","Arshad Warsi","Shreyas Talpade","Tusshar Kapoor"], multi: true },
+      { q: "Hero of 'Jawan'?", o: ["Ranbir Kapoor","Salman Khan","Shah Rukh Khan","Hrithik Roshan"], a: ["Shah Rukh Khan"] },
+      { q: "Hero in 'War'?", o: ["Tiger Shroff","Hrithik Roshan","Varun Dhawan","Ranveer Singh"], a: ["Hrithik Roshan","Tiger Shroff"], multi: true },
+      { q: "Hero of 'Raees'?", o: ["Shah Rukh Khan","Aamir Khan","Salman Khan","John Abraham"], a: ["Shah Rukh Khan"] },
+      { q: "Hero in 'Pathaan'?", o: ["Ranbir Kapoor","Shah Rukh Khan","Akshay Kumar","Ajay Devgn"], a: ["Shah Rukh Khan"] }
+    ];
+
+    // ==== HEROINE Questions (20+) ====
+    const heroineBank = [
+      { q: "Heroine of 'Chennai Express'?", o: ["Deepika Padukone","Kareena Kapoor","Priyanka Chopra","Alia Bhatt"], a: ["Deepika Padukone"] },
+      { q: "Heroines in 'Kabhi Khushi Kabhie Gham'?", o: ["Kajol","Kareena Kapoor","Rani Mukerji","Katrina Kaif"], a: ["Kajol","Kareena Kapoor"], multi: true },
+      { q: "Heroine of 'Gangubai Kathiawadi'?", o: ["Alia Bhatt","Kareena Kapoor","Vidya Balan","Kangana Ranaut"], a: ["Alia Bhatt"] },
+      { q: "Heroines in 'Zindagi Na Milegi Dobara'?", o: ["Katrina Kaif","Deepika Padukone","Kalki Koechlin","Priyanka Chopra"], a: ["Katrina Kaif","Kalki Koechlin"], multi: true },
+      { q: "Heroine in 'Kabir Singh'?", o: ["Kiara Advani","Shraddha Kapoor","Katrina Kaif","Kangana Ranaut"], a: ["Kiara Advani"] },
+      { q: "Heroine of 'Padmaavat'?", o: ["Deepika Padukone","Kangana Ranaut","Sonam Kapoor","Anushka Sharma"], a: ["Deepika Padukone"] },
+      { q: "Heroine in 'Dangal'?", o: ["Fatima Sana Shaikh","Sonakshi Sinha","Jacqueline Fernandez","Tamannaah"], a: ["Fatima Sana Shaikh"] },
+      { q: "Heroine of 'Raazi'?", o: ["Kangana Ranaut","Alia Bhatt","Shraddha Kapoor","Sonam Kapoor"], a: ["Alia Bhatt"] },
+      { q: "Heroine in 'Bajrangi Bhaijaan'?", o: ["Kareena Kapoor","Katrina Kaif","Anushka Sharma","Deepika Padukone"], a: ["Kareena Kapoor"] },
+      { q: "Heroine of 'Kalank'?", o: ["Kareena Kapoor","Alia Bhatt","Shraddha Kapoor","Sonakshi Sinha"], a: ["Alia Bhatt","Sonakshi Sinha"], multi: true },
+      { q: "Heroine in 'ZNMD'?", o: ["Katrina Kaif","Kalki Koechlin","Deepika Padukone","Alia Bhatt"], a: ["Katrina Kaif","Kalki Koechlin"], multi: true },
+      { q: "Heroine of 'Queen'?", o: ["Kangana Ranaut","Kareena Kapoor","Anushka Sharma","Vidya Balan"], a: ["Kangana Ranaut"] },
+      { q: "Heroine in 'Barfi'?", o: ["Priyanka Chopra","Deepika Padukone","Katrina Kaif","Anushka Sharma"], a: ["Priyanka Chopra"] },
+      { q: "Heroine of 'Student of the Year'?", o: ["Alia Bhatt","Shraddha Kapoor","Ananya Panday","Sara Ali Khan"], a: ["Alia Bhatt"] },
+      { q: "Heroine in 'Jab We Met'?", o: ["Kareena Kapoor","Katrina Kaif","Anushka Sharma","Deepika Padukone"], a: ["Kareena Kapoor"] },
+      { q: "Heroines in 'Dil Dhadakne Do'?", o: ["Priyanka Chopra","Anushka Sharma","Deepika Padukone","Alia Bhatt"], a: ["Priyanka Chopra","Anushka Sharma"], multi: true },
+      { q: "Heroine of 'Tamasha'?", o: ["Kangana Ranaut","Deepika Padukone","Katrina Kaif","Sonam Kapoor"], a: ["Deepika Padukone"] },
+      { q: "Heroine in 'Rockstar'?", o: ["Nargis Fakhri","Katrina Kaif","Priyanka Chopra","Kareena Kapoor"], a: ["Nargis Fakhri"] },
+      { q: "Heroine of 'Highway'?", o: ["Anushka Sharma","Deepika Padukone","Alia Bhatt","Sonakshi Sinha"], a: ["Alia Bhatt"] },
+      { q: "Heroine in 'Veere Di Wedding'?", o: ["Kareena Kapoor","Sonam Kapoor","Swara Bhaskar","Shikha Talsania"], a: ["Kareena Kapoor","Sonam Kapoor","Swara Bhaskar","Shikha Talsania"], multi: true }
+    ];
+
+    let currentQ = 0, score = 0, quizData = [];
+
+    function shuffleAndPick(arr) {
+      return arr.sort(() => 0.5 - Math.random()).slice(0, 10);
+    }
+
+    function startQuiz(type) {
+      quizData = (type === 'hero') ? shuffleAndPick(heroBank) : shuffleAndPick(heroineBank);
+      currentQ = 0;
+      score = 0;
+      document.getElementById("start-page").style.display = "none";
+      document.getElementById("quiz-page").style.display = "block";
+      document.getElementById("quiz-title").innerText = type === 'hero' ? "Cinema & Hero Quiz 🎬" : "Cinema & Heroine Quiz 🎥";
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      if (currentQ < quizData.length) {
+        const qData = quizData[currentQ];
+        document.getElementById("question").innerText = qData.q;
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+        document.getElementById("submit-div").style.display = qData.multi ? "block" : "none";
+
+        if (qData.multi) {
+          qData.o.forEach(option => {
+            const label = document.createElement("label");
+            label.innerHTML = `<input type="checkbox" value="${option}"> ${option}`;
+            optionsDiv.appendChild(label);
+          });
+        } else {
+          qData.o.forEach(option => {
+            const btn = document.createElement("button");
+            btn.innerText = option;
+            btn.onclick = () => checkAnswer([option]);
+            optionsDiv.appendChild(btn);
+          });
+        }
+      } else {
+        showResult();
+      }
+    }
+
+    function submitMulti() {
+      const checkboxes = document.querySelectorAll("#options input[type='checkbox']:checked");
+      const selected = Array.from(checkboxes).map(cb => cb.value);
+      checkAnswer(selected);
+    }
+
+    function checkAnswer(answerArr) {
+      const correct = quizData[currentQ].a;
+      if (arraysEqual(new Set(answerArr), new Set(correct))) {
+        score++;
+      }
+      currentQ++;
+      document.getElementById("progress-bar").style.width = ((currentQ / quizData.length) * 100) + "%";
+      loadQuestion();
+    }
+
+    function arraysEqual(a, b) {
+      if (a.size !== b.size) return false;
+      for (let item of a) if (!b.has(item)) return false;
+      return true;
+    }
+
+    function showResult() {
+      const resultDiv = document.getElementById("result");
+      const percentage = Math.round((score / quizData.length) * 100);
+      resultDiv.innerText = `🎉 You scored ${score}/${quizData.length} (${percentage}%)`;
+      document.getElementById("question").innerText = "Quiz Completed!";
+      document.getElementById("options").innerHTML = "";
+      document.getElementById("final-bar").style.display = "block";
+      document.getElementById("final-fill").style.width = percentage + "%";
+      document.getElementById("home-btn").style.display = "block";
+    }
+
+    function goHome() {
+      document.getElementById("quiz-page").style.display = "none";
+      document.getElementById("start-page").style.display = "block";
+      document.getElementById("progress-bar").style.width = "0%";
+      document.getElementById("final-bar").style.display = "none";
+      document.getElementById("home-btn").style.display = "none";
+      document.getElementById("result").innerText = "";
+    }
+  </script>
+</body>
+</html>
